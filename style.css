@@ -1,4 +1,13 @@
-:root{--accent:#0b6e8a;--ink:#1d2b33;--muted:#6b7a83;--line:#d9e1e5;--bg:#f4f7f8;--warn:#b42318;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+:root {
+  --accent: #159dc3;
+  --ink: #1d2b33;
+  --muted: #6b7a83;
+  --line: #d9e1e5;
+  --bg: #e8fdff;
+  --warn: #b42318;
+  font-family: "Google Sans", sans-serif;
+  color: var(--ink);
+}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);line-height:1.4}
 .wrap{max-width:900px;margin:0 auto;padding:24px 16px 80px}

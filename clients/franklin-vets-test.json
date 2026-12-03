@@ -1,0 +1,31 @@
+{
+ "id": "franklin-vets-test",
+ "name": "Franklin Vets Test",
+ "sections": [
+  {
+   "title": "Title",
+   "codes": [
+    "8727",
+    "8704",
+    "SP567"
+   ]
+  }
+ ],
+ "products": [
+  {
+   "code": "8727",
+   "name": "Gojo ADX Mild Antibac Foam Hand Wash (700ml)",
+   "unit": "Each"
+  },
+  {
+   "code": "8704",
+   "name": "Purell 8704 Adx Hand Sanitising Foam Refill (700ml)",
+   "unit": "Each"
+  },
+  {
+   "code": "SP567",
+   "name": "Hand Soap Liquid Anti-Bac (Applause) (5L)",
+   "unit": "Each"
+  }
+ ]
+}
