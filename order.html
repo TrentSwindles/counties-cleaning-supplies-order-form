@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Order Form</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Order Form</h1>
+      <div><b>To:</b> Counties Cleaning Supplies</div>
+      <div><b>From:</b> <span id="from">…</span></div>
+    </div>
+    <img src="logo.png" alt="Counties Cleaning Supplies">
+  </div>
+  <div class="card"><div class="meta">
+    <div><label for="branch">Branch *</label><input id="branch"></div>
+    <div><label for="phone">Phone</label><input id="phone" type="tel"></div>
+    <div><label for="date">Date</label><input id="date" type="date"></div>
+    <div><label for="oname">Order number / name</label><input id="oname"></div>
+  </div></div>
+  <div id="list"></div>
+  <div class="card"><label for="notes">Notes (e.g. colours for mop handles and buckets)</label><textarea id="notes" rows="3"></textarea></div>
+  <div class="foot">Please e-mail Sales@countiescleaning.co.nz or Online@countiescleaning.co.nz</div>
+  <div class="msg noprint" id="msg"></div>
+</div>
+<div class="bar noprint">
+  <span id="count" class="ok">0 lines</span>
+  <button id="pdf">Download PDF</button>
+  <button class="alt" id="csv">Download CSV</button>
+  <button class="alt" id="send">Send order</button>
+</div>
+
+<!-- Netlify detects this at deploy time; the page posts to it with fetch() -->
+<form name="order" method="POST" data-netlify="true" hidden>
+  <input name="client"><input name="branch"><input name="phone"><input name="orderName">
+  <textarea name="order"></textarea><textarea name="json"></textarea>
+</form>
+
+<script>
+const $=id=>document.getElementById(id), q=new URLSearchParams(location.search);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const say=(t,bad)=>{$('msg').textContent=t;$('msg').className='msg noprint'+(bad?' warn':'')};
+let client,P={};
+
+(async()=>{
+  try{
+    const prev=q.get('preview');
+    client=prev?JSON.parse(localStorage.getItem('preview')):await (await fetch('clients/'+encodeURIComponent(q.get('c'))+'.json')).json();
+    let base=[];try{base=await (await fetch('products.json')).json()}catch(e){}
+    P=Object.fromEntries([...base,...(client.products||[])].map(p=>[p.code,p]));
+    if(prev)say('Preview only – this has not been published yet.');
+  }catch(e){
+    $('list').innerHTML='<div class="card warn">Sorry, this order form could not be loaded. Please contact Counties Cleaning Supplies.</div>';
+    return;
+  }
+  $('from').textContent=client.name;
+  document.title='Order Form – '+client.name;
+  $('date').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  $('list').innerHTML=client.sections.map(s=>{
+    const rows=s.codes.map(c=>P[c]).filter(Boolean);   // codes missing from Cin7 are hidden from clients
+    if(!rows.length)return '';
+    return `<h2>${esc(s.title)}</h2><table><thead><tr><th>Code</th><th>Product</th><th>Unit</th><th>Qty</th></tr></thead><tbody>`+
+      rows.map(p=>`<tr data-c="${esc(p.code)}"><td class="code">${esc(p.code)}</td><td>${esc(p.name)}</td><td class="unit">${esc(p.unit)}</td><td class="qty"><input type="number" min="0" step="1" inputmode="numeric" aria-label="Quantity for ${esc(p.name)}"></td></tr>`).join('')+
+      '</tbody></table>';
+  }).join('');
+})();
+
+document.addEventListener('input',e=>{
+  const tr=e.target.closest('td.qty')&&e.target.closest('tr');
+  if(tr)tr.classList.toggle('has',+e.target.value>0);
+  const n=collect().length;$('count').textContent=n+(n==1?' line':' lines');
+});
+
+const collect=()=>[...document.querySelectorAll('#list tr[data-c]')].map(r=>{
+  const p=P[r.dataset.c];return{section:r.closest("table").previousElementSibling.textContent,code:p.code,name:p.name,unit:p.unit,qty:+r.querySelector('input').value};
+}).filter(l=>l.qty>0);
+
+const order=()=>({client:client.id,clientName:client.name,branch:$('branch').value.trim(),phone:$('phone').value.trim(),
+  date:$('date').value,orderName:$('oname').value.trim(),notes:$('notes').value.trim(),lines:collect()});
+
+const toText=o=>`Order from ${o.clientName} – ${o.branch}\nPhone: ${o.phone}\nDate: ${o.date}\nOrder ref: ${o.orderName}\n\n`+
+  o.lines.map(l=>`${l.qty} x ${l.code}  ${l.name} (${l.unit})`).join('\n')+(o.notes?`\n\nNotes: ${o.notes}`:'');
+
+function check(){
+  const o=order();
+  if(!o.lines.length){say('Please enter a quantity for at least one product.',1);return}
+  if(!o.branch){say('Please enter your branch.',1);$('branch').focus();return}
+  say('');return o;
+}
+
+async function logoData(){
+  const b=await (await fetch('logo.png')).blob();
+  const url=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+  const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=url});
+  return{url,w:im.naturalWidth,h:im.naturalHeight};
+}
+
+$('pdf').onclick=async()=>{
+  const o=check();if(!o)return;
+  const d=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,M=14;
+  try{const L=await logoData(),h=26,w=h*L.w/L.h;d.addImage(L.url,'PNG',W-M-w,M-2,w,h)}catch(e){}
+  d.setFont('helvetica','bold').setFontSize(22).text('Order Form',M,M+8);
+  d.setFont('helvetica','normal').setFontSize(10).text('To: Counties Cleaning Supplies',M,M+16).text('From: '+o.clientName,M,M+21);
+  d.autoTable({startY:M+30,theme:'plain',margin:{left:M,right:M},styles:{fontSize:10,cellPadding:1},columnStyles:{0:{fontStyle:'bold',cellWidth:25}},
+    body:[['Branch',o.branch],['Phone',o.phone||'-'],['Date',o.date],['Order ref',o.orderName||'-']]});
+  const body=[];let last;
+  o.lines.forEach(l=>{
+    if(l.section!==last){body.push([{content:l.section,colSpan:4,styles:{fillColor:[11,110,138],textColor:255,fontStyle:'bold'}}]);last=l.section}
+    body.push([l.code,l.name,l.unit,String(l.qty)]);
+  });
+  d.autoTable({startY:d.lastAutoTable.finalY+6,head:[['Code','Product','Unit','Qty']],body,margin:{left:M,right:M,bottom:20},
+    styles:{fontSize:9,cellPadding:1.8},headStyles:{fillColor:[29,43,51]},
+    columnStyles:{0:{cellWidth:28},2:{cellWidth:18},3:{cellWidth:14,halign:'center'}}});
+  if(o.notes){
+    let y=d.lastAutoTable.finalY+8;const t=d.splitTextToSize('Notes: '+o.notes,W-2*M);
+    if(y+t.length*5>280){d.addPage();y=M}
+    d.setFontSize(10).text(t,M,y);
+  }
+  const n=d.getNumberOfPages();
+  for(let i=1;i<=n;i++){
+    d.setPage(i).setFontSize(8).setTextColor(11,110,138).text('Please e-mail Sales@countiescleaning.co.nz or Online@countiescleaning.co.nz',W/2,290,{align:'center'});
+    d.setTextColor(120).text(`Page ${i} of ${n}`,W-M,290,{align:'right'});
+  }
+  d.save(`order-${o.client}-${o.date}.pdf`);
+};
+
+$('csv').onclick=()=>{
+  const o=check();if(!o)return;
+  const c=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const rows=[['Client',o.clientName],['Branch',o.branch],['Phone',o.phone],['Date',o.date],['Order ref',o.orderName],['Notes',o.notes],[],
+    ['Product code','Product','Unit','Qty'],...o.lines.map(l=>[l.code,l.name,l.unit,l.qty])];
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(c).join(',')).join('\r\n')],{type:'text/csv'}));
+  a.download=`order-${o.client}-${o.date}.csv`;a.click();
+};
+
+$('send').onclick=async()=>{
+  const o=check();if(!o)return;
+  try{
+    const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:new URLSearchParams({'form-name':'order',client:o.clientName,branch:o.branch,phone:o.phone,orderName:o.orderName,order:toText(o),json:JSON.stringify(o)})});
+    if(!r.ok)throw 0;
+    say('Thanks – your order has been sent to Counties Cleaning Supplies.');
+  }catch(e){
+    say('Could not send. Please download the PDF or CSV and email it to Sales@countiescleaning.co.nz.',1);
+  }
+};
+</script>
+</body>
+</html>

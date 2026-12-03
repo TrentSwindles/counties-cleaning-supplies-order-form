@@ -1,0 +1,621 @@
+{
+ "id": "franklin-vets",
+ "name": "Franklin Veterinary Group",
+ "sections": [
+  {
+   "title": "Washroom/Dispenser Refills",
+   "codes": [
+    "8727",
+    "8704",
+    "5476",
+    "SP567",
+    "207237",
+    "JD437",
+    "JD439",
+    "8745",
+    "RC120359",
+    "RC120679",
+    "RC120907",
+    "CS3005",
+    "99960",
+    "CS1301",
+    "SUN1L",
+    "SUN1LDS",
+    "C70001831",
+    "C70002052",
+    "NCAB",
+    "N250",
+    "N251",
+    "N256"
+   ]
+  },
+  {
+   "title": "Cleaning Products",
+   "codes": [
+    "AP402",
+    "AP405",
+    "JD187",
+    "RC140420",
+    "741",
+    "JD2827",
+    "N133",
+    "CLK426",
+    "P321",
+    "H56",
+    "JD336",
+    "JD202",
+    "CS1430",
+    "8003",
+    "8001",
+    "NK4008",
+    "AF311",
+    "8009",
+    "BJ791",
+    "2501",
+    "2503",
+    "258",
+    "259",
+    "252",
+    "251",
+    "F267",
+    "F266B",
+    "F266G",
+    "F266Y",
+    "F266R",
+    "F265",
+    "F260",
+    "FM44",
+    "F920",
+    "4503",
+    "593",
+    "2018",
+    "F303",
+    "526",
+    "CLINI1gWS",
+    "CLINI5gWS",
+    "CLINILAB",
+    "522",
+    "CCS602",
+    "DT303",
+    "682",
+    "683",
+    "684"
+   ]
+  },
+  {
+   "title": "Rubbish & Vac Bags",
+   "codes": [
+    "ECO120",
+    "ECO240",
+    "ECO353",
+    "ECO354",
+    "ECO365",
+    "276",
+    "BBS240",
+    "10018",
+    "12011",
+    "20030"
+   ]
+  },
+  {
+   "title": "Gloves",
+   "codes": [
+    "PM105",
+    "PM100",
+    "PM102",
+    "PM103",
+    "PM320S",
+    "PM330M",
+    "PM330L",
+    "PM330XL",
+    "UP806",
+    "UP807"
+   ]
+  },
+  {
+   "title": "Laundry Products",
+   "codes": [
+    "AP509",
+    "JD590",
+    "CLK117",
+    "RAP140280",
+    "RAP140295",
+    "JD452",
+    "RP140262",
+    "SPLEMON"
+   ]
+  }
+ ],
+ "products": [
+  {
+   "code": "8727",
+   "name": "Gojo ADX Mild Antibac Foam Hand Wash (700ml)",
+   "unit": "Each"
+  },
+  {
+   "code": "8704",
+   "name": "Purell 8704 Adx Hand Sanitising Foam Refill (700ml)",
+   "unit": "Each"
+  },
+  {
+   "code": "5476",
+   "name": "Purell TFX Hand Sanitiser (70%) Gel (1.2L)",
+   "unit": "Each"
+  },
+  {
+   "code": "SP567",
+   "name": "Hand Soap Liquid Anti-Bac (Applause) (5L)",
+   "unit": "Each"
+  },
+  {
+   "code": "207237",
+   "name": "Caskade Soft Touch Anti Bac Hand Soap (5L)",
+   "unit": "Each"
+  },
+  {
+   "code": "JD437",
+   "name": "Citrus Splash Anti-Bac Hand Soap (500ml)",
+   "unit": "Each"
+  },
+  {
+   "code": "JD439",
+   "name": "Dermawash Aloe Vera Hand & Body Wash (5L)",
+   "unit": "Each"
+  },
+  {
+   "code": "8745",
+   "name": "Gojo ADX Hand Medic Professional Skin Conditioner Refill (685ml)",
+   "unit": "Each"
+  },
+  {
+   "code": "RC120359",
+   "name": "Rapid Clean Entice Jumbo 2Ply 300m T/Rolls (8pk)",
+   "unit": "Each"
+  },
+  {
+   "code": "RC120679",
+   "name": "Rapid Clean Entice Slimline Hand Towels 1Ply 20x200 4000 Sheets",
+   "unit": "Each"
+  },
+  {
+   "code": "RC120907",
+   "name": "Rapid Clean Entice 2Ply 400 Sheet Wrapped 48pk",
+   "unit": "Each"
+  },
+  {
+   "code": "CS3005",
+   "name": "Livi Impressa Toilet Paper Wrapped Embossed 3 Ply 225 Sheets, Carton of 48 Rolls",
+   "unit": "Each"
+  },
+  {
+   "code": "99960",
+   "name": "Tork (M2) 2Ply Centrefeed 160Mtr Towel (White) 6pk (101250)",
+   "unit": "Each"
+  },
+  {
+   "code": "CS1301",
+   "name": "Livi 2Ply Facial Tissue 100'S x 30/Ctn",
+   "unit": "Each"
+  },
+  {
+   "code": "SUN1L",
+   "name": "Deb SCJ Stokoderm Sunscreen 1L refill",
+   "unit": "Each"
+  },
+  {
+   "code": "SUN1LDS",
+   "name": "Deb SCJ Stoko SUNSCREEN Dispenser",
+   "unit": "Each"
+  },
+  {
+   "code": "C70001831",
+   "name": "Microshield Antiseptic Hand Rub Solution 1000ml",
+   "unit": "Each"
+  },
+  {
+   "code": "C70002052",
+   "name": "Microshield Wall Dispenser 1000ml Touch Free",
+   "unit": "Each"
+  },
+  {
+   "code": "NCAB",
+   "name": "Nilodor Refill Cabinet",
+   "unit": "Each"
+  },
+  {
+   "code": "N250",
+   "name": "Nilodor Ultra Room Freshener (Cucumber Melon)",
+   "unit": "Each"
+  },
+  {
+   "code": "N251",
+   "name": "Nilodor Ultra Room Freshener (Soft Linen)",
+   "unit": "Each"
+  },
+  {
+   "code": "N256",
+   "name": "Nilodor Ultra Room Freshener (Tango Mango)",
+   "unit": "Each"
+  },
+  {
+   "code": "AP402",
+   "name": "Supermix 2 - All Purpose Cleaner/Sanitiser (5L)",
+   "unit": "Each"
+  },
+  {
+   "code": "AP405",
+   "name": "Supermix 5 - Glass Cleaner (5L)",
+   "unit": "Each"
+  },
+  {
+   "code": "JD187",
+   "name": "View Quick Floor Cleaner (5L)",
+   "unit": "Each"
+  },
+  {
+   "code": "RC140420",
+   "name": "Rapid Clean Tutti Frutti Disinfectant Deodoriser Cleaner (5L)",
+   "unit": "Each"
+  },
+  {
+   "code": "741",
+   "name": "Handy Andy Pine (5L)",
+   "unit": "Each"
+  },
+  {
+   "code": "JD2827",
+   "name": "Cyclone Toilet Cleaner 750ml",
+   "unit": "Each"
+  },
+  {
+   "code": "N133",
+   "name": "Digester - Cucumber Melon (946ml)",
+   "unit": "Each"
+  },
+  {
+   "code": "CLK426",
+   "name": "Clinitol Surgical Disinfectant (5L)",
+   "unit": "Each"
+  },
+  {
+   "code": "P321",
+   "name": "Lemon Dishwash Detergent 5L (Enviro Choice)",
+   "unit": "Each"
+  },
+  {
+   "code": "H56",
+   "name": "Finish Classic Dish Tabs (110pk)",
+   "unit": "Each"
+  },
+  {
+   "code": "JD336",
+   "name": "Sun Dishwash Powder - Sunshine Lemon (3kg)",
+   "unit": "Each"
+  },
+  {
+   "code": "JD202",
+   "name": "Jif Cream Original ( 1.5 Lt )",
+   "unit": "Each"
+  },
+  {
+   "code": "CS1430",
+   "name": "Livi Essentials Commercial Towel 2ply -18Pk",
+   "unit": "Each"
+  },
+  {
+   "code": "8003",
+   "name": "Brush & Pan Set Deluxe",
+   "unit": "Each"
+  },
+  {
+   "code": "8001",
+   "name": "Super Dish Brush",
+   "unit": "Each"
+  },
+  {
+   "code": "NK4008",
+   "name": "Scrub Daddy Original",
+   "unit": "Each"
+  },
+  {
+   "code": "AF311",
+   "name": "House Broom (Complete)",
+   "unit": "Each"
+  },
+  {
+   "code": "8009",
+   "name": "Raven Indoor Broom Complete",
+   "unit": "Each"
+  },
+  {
+   "code": "BJ791",
+   "name": "Nail Brush - Curved Handle",
+   "unit": "Each"
+  },
+  {
+   "code": "2501",
+   "name": "Twist-A-Mop",
+   "unit": "Each"
+  },
+  {
+   "code": "2503",
+   "name": "Twist-A-Mop Refill",
+   "unit": "Each"
+  },
+  {
+   "code": "258",
+   "name": "Raven Mopamatic Senior mop Complete Large 4 screw",
+   "unit": "Each"
+  },
+  {
+   "code": "259",
+   "name": "Raven Mopamatic Junior Complete Small 2 screw",
+   "unit": "Each"
+  },
+  {
+   "code": "252",
+   "name": "Raven Mopamatic Refills Senior 4 pin",
+   "unit": "Each"
+  },
+  {
+   "code": "251",
+   "name": "Raven Mopamatic Refills Junior 2 pins",
+   "unit": "Each"
+  },
+  {
+   "code": "F267",
+   "name": "Filta Aluminium Mop Handle (Blue, Green, Yellow Red)",
+   "unit": "Each"
+  },
+  {
+   "code": "F266B",
+   "name": "Mop Head 400G Mix Blend - Blue",
+   "unit": "Each"
+  },
+  {
+   "code": "F266G",
+   "name": "Mop Head 400G Mix Blend - Green",
+   "unit": "Each"
+  },
+  {
+   "code": "F266Y",
+   "name": "Mop Head 400G Mix Blend - Yellow",
+   "unit": "Each"
+  },
+  {
+   "code": "F266R",
+   "name": "Mop Head 400G Mix Blend - Red",
+   "unit": "Each"
+  },
+  {
+   "code": "F265",
+   "name": "Aluminium Mop Handle 140cm with Pin connector",
+   "unit": "Each"
+  },
+  {
+   "code": "F260",
+   "name": "Aluminium Mop Frame with Velcro 40cm",
+   "unit": "Each"
+  },
+  {
+   "code": "FM44",
+   "name": "Microfibre 40cm Wet Mop Head (Blue)",
+   "unit": "Each"
+  },
+  {
+   "code": "F920",
+   "name": "Filta Ostrich Feather Duster 500mm",
+   "unit": "Each"
+  },
+  {
+   "code": "4503",
+   "name": "Spontex 3pk Dish Sponges",
+   "unit": "Each"
+  },
+  {
+   "code": "593",
+   "name": "Wringer Mop Bucket 16L (Blue, Yellow, Green, Red)",
+   "unit": "Each"
+  },
+  {
+   "code": "2018",
+   "name": "Raven Mop Bucket (13L)",
+   "unit": "Each"
+  },
+  {
+   "code": "F303",
+   "name": "Wet Floor/Cleaning Sign \u2013 Pink or Yellow",
+   "unit": "Each"
+  },
+  {
+   "code": "526",
+   "name": "500ml Spray Bottle W/ H/Duty Trigger",
+   "unit": "Each"
+  },
+  {
+   "code": "CLINI1gWS",
+   "name": "Clinisan 1g x 200 Tablet Tub",
+   "unit": "Each"
+  },
+  {
+   "code": "CLINI5gWS",
+   "name": "Clinisan 5g x 100 Tablet Tub",
+   "unit": "Each"
+  },
+  {
+   "code": "CLINILAB",
+   "name": "Clinisan Labels",
+   "unit": "Each"
+  },
+  {
+   "code": "522",
+   "name": "750ml Measurement Bottle with Blue Spray Trigger",
+   "unit": "Each"
+  },
+  {
+   "code": "CCS602",
+   "name": "Sterilite Step-on/Pedal Bin 25 Litre Black",
+   "unit": "Each"
+  },
+  {
+   "code": "DT303",
+   "name": "Drum/Container Aeroflow Bottom Tap",
+   "unit": "Each"
+  },
+  {
+   "code": "682",
+   "name": "Quick Pump (10ml)",
+   "unit": "Each"
+  },
+  {
+   "code": "683",
+   "name": "Quick Pump (20ml)",
+   "unit": "Each"
+  },
+  {
+   "code": "684",
+   "name": "Quick Pump (30ml)",
+   "unit": "Each"
+  },
+  {
+   "code": "ECO120",
+   "name": "Recycled OP 120L Wheelie Bin Liner 20Mu",
+   "unit": "Each"
+  },
+  {
+   "code": "ECO240",
+   "name": "Degradable 240L Wheelie Bin Liner 30Mu",
+   "unit": "Each"
+  },
+  {
+   "code": "ECO353",
+   "name": "Ocean Bound Recycled Black Rubbish Bags 60L",
+   "unit": "Each"
+  },
+  {
+   "code": "ECO354",
+   "name": "Ocean Bound Recycled White Bin Liner (Med) 27L",
+   "unit": "Each"
+  },
+  {
+   "code": "ECO365",
+   "name": "Ocean Bound Recycled White Bin Liner (Lge) 36L",
+   "unit": "Each"
+  },
+  {
+   "code": "276",
+   "name": "Black Drawstring Rubbish Bags 670X900mm 40Mu 75L",
+   "unit": "Each"
+  },
+  {
+   "code": "BBS240",
+   "name": "240L Wheelie Bin Liner Black 1130X1470Mm (45Mu)",
+   "unit": "Each"
+  },
+  {
+   "code": "10018",
+   "name": "Nilfisk Sprint gm100 Vac Bags (5pk) (Kopu, Pukekohe, Waiuku)",
+   "unit": "Each"
+  },
+  {
+   "code": "12011",
+   "name": "Vax/Pullman (As5) Vac Bags (5pk)",
+   "unit": "Each"
+  },
+  {
+   "code": "20030",
+   "name": "Wet + Dry 10-20L Vac Bag C019 (5pk)",
+   "unit": "Each"
+  },
+  {
+   "code": "PM105",
+   "name": "Medical Grade Blue Soft Nitrile P/Free - S",
+   "unit": "Carton"
+  },
+  {
+   "code": "PM100",
+   "name": "Medical Grade Blue Soft Nitrile P/Free - M",
+   "unit": "Carton"
+  },
+  {
+   "code": "PM102",
+   "name": "Medical Grade Blue Soft Nitrile P/Free - L",
+   "unit": "Carton"
+  },
+  {
+   "code": "PM103",
+   "name": "Medical Grade Blue Soft Nitrile P/Free - XL",
+   "unit": "Carton"
+  },
+  {
+   "code": "PM320S",
+   "name": "Medical Grade Latex P/Free Gloves Small",
+   "unit": "Carton"
+  },
+  {
+   "code": "PM330M",
+   "name": "Medical Grade Latex P/Free Gloves Medium",
+   "unit": "Carton"
+  },
+  {
+   "code": "PM330L",
+   "name": "Medical Grade Latex P/Free Gloves Large",
+   "unit": "Carton"
+  },
+  {
+   "code": "PM330XL",
+   "name": "Medical Grade Latex P/Free Gloves XL",
+   "unit": "Carton"
+  },
+  {
+   "code": "UP806",
+   "name": "Glove Dispenser Single (Clear)",
+   "unit": "Each"
+  },
+  {
+   "code": "UP807",
+   "name": "Triple Wire Glove Dispenser",
+   "unit": "Each"
+  },
+  {
+   "code": "AP509",
+   "name": "Aquamix 9 - Liquid Laundry (5L)",
+   "unit": "Each"
+  },
+  {
+   "code": "JD590",
+   "name": "Optimo Laundry Liquid (5L)",
+   "unit": "Each"
+  },
+  {
+   "code": "CLK117",
+   "name": "Sodium Percarbonate (5kg)",
+   "unit": "Each"
+  },
+  {
+   "code": "RAP140280",
+   "name": "Rapid Commercial Bleach 4.9% 5 Ltr",
+   "unit": "Each"
+  },
+  {
+   "code": "RAP140295",
+   "name": "Rapid Commercial Bleach 4% 20 Ltr Cube",
+   "unit": "Each"
+  },
+  {
+   "code": "JD452",
+   "name": "Drive Professional Laundry Powder (5Kg)",
+   "unit": "Each"
+  },
+  {
+   "code": "RP140262",
+   "name": "Rapid Clean Eclipse Laundry Powder 10kg",
+   "unit": "Each"
+  },
+  {
+   "code": "SPLEMON",
+   "name": "Lemon Laundry Powder 25kg",
+   "unit": "Each"
+  }
+ ]
+}
