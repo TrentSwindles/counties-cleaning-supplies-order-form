@@ -277,11 +277,15 @@ async function buildPdf(){
     page.drawText(t(s.title),{x:M+8,y:y-13,size:10.5,font:B,color:rgb(1,1,1)});
     y-=22;colHead();
     for(const p of s.items){
-      const lines=wrap(t(p.name),9,300),ol=optOf(p)?wrap(t(optOf(p)),8.5,300):[],rh=Math.max(22,(lines.length+ol.length)*11+8);
+      const lines=wrap(t(p.name),9,300),opt=optOf(p)?'· '+t(optOf(p)):'';
+      let ol=[],gap=-1;   // option goes after the name if it fits on the last line, otherwise on the line below
+      if(opt){const lw=F.widthOfTextAtSize(lines[lines.length-1],9)+6;if(lw+F.widthOfTextAtSize(opt,9)<=300)gap=lw;else ol=wrap(opt,9,300)}
+      const rh=Math.max(22,(lines.length+ol.length)*11+8);
       if(y-rh<60){newPage();colHead()}
       page.drawText(t(p.code),{x:M+4,y:y-14,size:8.5,font:F,color:GR});
       lines.forEach((l,i)=>page.drawText(l,{x:M+80,y:y-13-i*11,size:9,font:F,color:INK}));
-      ol.forEach((l,i)=>page.drawText(l,{x:M+80,y:y-13-(lines.length+i)*11,size:8.5,font:F,color:GR}));
+      if(gap>=0)page.drawText(opt,{x:M+80+gap,y:y-13-(lines.length-1)*11,size:9,font:F,color:GR});
+      ol.forEach((l,i)=>page.drawText(l,{x:M+80,y:y-13-(lines.length+i)*11,size:9,font:F,color:GR}));
       page.drawText(t(p.unit),{x:M+405,y:y-14,size:9,font:F,color:GR});
       field('qty'+(++k),M+465,y-rh/2-8,50,16,{center:1,max:4});
       page.drawLine({start:{x:M,y:y-rh},end:{x:M+515,y:y-rh},thickness:.5,color:LN});
