@@ -25,6 +25,7 @@
       <div><label>Code column</label><select id="m_code" onchange="build()"></select></div>
       <div><label>Name column</label><select id="m_name" onchange="build()"></select></div>
       <div><label>Unit column (optional)</label><select id="m_unit" onchange="build()"></select></div>
+      <div><label>Option column (optional)</label><select id="m_option" onchange="build()"></select></div>
     </div>
     <p class="msg" id="pinfo">No CSV loaded yet</p>
   </div>
@@ -57,6 +58,7 @@
         <div style="flex:3"><label class="req" for="mname">Product name</label><input id="mname" required></div>
         <div><label class="req" for="munit">Unit</label><input id="munit" list="units" value="Each" required>
           <datalist id="units"><option>Each</option><option>Carton</option><option>Box</option><option>Pack</option></datalist></div>
+        <div><label for="moption">Option (colour / info)</label><input id="moption"></div>
         <div><label for="mtarget">Add to section</label><select id="mtarget"></select></div>
       </div>
       <div class="row" style="margin-top:10px"><button id="madd" style="flex:none">Add product</button><span id="mmsg" class="msg"></span></div>
@@ -82,25 +84,31 @@ let CL=[],CSV=[],MAN=[],rows=[],heads=[],C=blank(),U={};   // U = per-product un
 // unit priority: chosen this session > saved in the PDF > CSV/manual > Each
 const all=()=>{
   const m=new Map(),cl=new Map(CL.map(p=>[p.code,p.unit]));
-  for(const p of [...CL,...CSV,...MAN]){const o=m.get(p.code)||{};m.set(p.code,{code:p.code,name:p.name||o.name,unit:p.unit||o.unit})}
+  for(const p of [...CL,...CSV,...MAN]){const o=m.get(p.code)||{};m.set(p.code,{code:p.code,name:p.name||o.name,unit:p.unit||o.unit,option:p.option||o.option||''})}
   return[...m.values()].map(p=>({...p,unit:U[p.code]||cl.get(p.code)||p.unit||'Each'}));
 };
 const UNITS=['Each','Carton','Box','Pack','Bag','Roll','Bottle','Case','Pair','Set'];
 const unitOpts=u=>(UNITS.includes(u)?UNITS:[...UNITS,u]).map(x=>`<option${x===u?' selected':''}>${esc(x)}</option>`).join('');
+// option text worth showing (skips it if it repeats the name or is just a unit like "Each")
+const optOf=p=>{const o=(p.option||'').trim();return o&&!(p.name||'').toLowerCase().includes(o.toLowerCase())&&!UNITS.some(u=>u.toLowerCase()===o.toLowerCase())?o:''};
 const dl=(name,data)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;a.click()};
 
 /* ---- Cin7 CSV import ---- */
 $('csv').onchange=e=>Papa.parse(e.target.files[0],{header:true,skipEmptyLines:true,complete:r=>{
   rows=r.data;heads=r.meta.fields;
   const g=re=>heads.find(h=>re.test(h))||'';
-  const m={code:g(/^(sku|(product\s*)?code)/i),name:g(/^(product\s*)?name|title|description/i),unit:g(/uom|unit|pack/i)};
-  for(const k of['code','name','unit'])
-    $('m_'+k).innerHTML=(k=='unit'?'<option value="">(none – set per product)</option>':'')+heads.map(h=>`<option ${h===m[k]?'selected':''}>${esc(h)}</option>`).join('');
+  const m={code:g(/^(sku|(product\s*)?code)/i),name:g(/^(product\s*)?name|title|description/i),unit:g(/uom|unit|pack/i),option:g(/^option/i)};
+  for(const k of['code','name','unit','option'])
+    $('m_'+k).innerHTML=(k=='unit'?'<option value="">(none – set per product)</option>':k=='option'?'<option value="">(none)</option>':'')+heads.map(h=>`<option ${h===m[k]?'selected':''}>${esc(h)}</option>`).join('');
   $('mapbox').hidden=false;build();
 }});
 function build(){
-  const c=$('m_code').value,n=$('m_name').value,u=$('m_unit').value;
-  CSV=rows.map(r=>({code:(r[c]||'').trim(),name:(r[n]||'').trim().replace(/\s+/g,' '),unit:((u&&r[u])||'').trim()})).filter(p=>p.code);
+  const c=$('m_code').value,n=$('m_name').value,u=$('m_unit').value,op=$('m_option').value;
+  CSV=rows.map(r=>{
+    const option=((op&&r[op])||'').trim().replace(/\s+/g,' ');
+    const hit=UNITS.find(x=>x.toLowerCase()===option.toLowerCase());   // an option like "Each" doubles as the unit
+    return{code:(r[c]||'').trim(),name:(r[n]||'').trim().replace(/\s+/g,' '),unit:((u&&r[u])||'').trim()||hit||'',option};
+  }).filter(p=>p.code);
   $('pinfo').textContent=CSV.length+' products loaded from CSV';render();
 }
 
@@ -124,7 +132,7 @@ function prev(i){
   const m=Object.fromEntries(all().map(p=>[p.code,p])),s=C.sections[i];
   $('cn'+i).textContent=s.codes.length+(s.codes.length==1?' product':' products');
   $('pv'+i).innerHTML=s.codes.map(c=>m[c]
-    ?`<li><span>${esc(c)} – ${esc(m[c].name)}</span><select data-u="${esc(c)}" aria-label="Unit for ${esc(c)}">${unitOpts(m[c].unit)}</select></li>`
+    ?`<li><span>${esc(c)} – ${esc(m[c].name)}${optOf(m[c])?` <em class="ok">· ${esc(optOf(m[c]))}</em>`:''}</span><select data-u="${esc(c)}" aria-label="Unit for ${esc(c)}">${unitOpts(m[c].unit)}</select></li>`
     :`<li class="warn"><span>${esc(c)} – not in loaded products (hidden from client)</span></li>`).join('');
 }
 function tgt(){
@@ -135,7 +143,7 @@ function find(){
   const t=$('sq').value.toLowerCase();
   const list=all().filter(p=>(p.code+' '+p.name).toLowerCase().includes(t));
   $('resbox').hidden=!list.length;
-  $('res').innerHTML=list.map(p=>`<tr><td class="code">${esc(p.code)}</td><td>${esc(p.name)}</td>
+  $('res').innerHTML=list.map(p=>`<tr><td class="code">${esc(p.code)}</td><td>${esc(p.name)}${optOf(p)?` <em class="ok">· ${esc(optOf(p))}</em>`:''}</td>
     <td style="width:110px"><select aria-label="Unit for ${esc(p.code)}">${unitOpts(p.unit)}</select></td>
     <td style="width:70px"><button class="alt" data-add="${esc(p.code)}">Add</button></td></tr>`).join('');
 }
@@ -186,7 +194,7 @@ $('open').onchange=async e=>{
 
 /* ---- Manual product ---- */
 $('madd').onclick=()=>{
-  const f={code:$('mcode').value.trim(),name:$('mname').value.trim().replace(/\s+/g,' '),unit:$('munit').value.trim()};
+  const f={code:$('mcode').value.trim(),name:$('mname').value.trim().replace(/\s+/g,' '),unit:$('munit').value.trim(),option:$('moption').value.trim()};
   let bad=false;
   for(const[k,id]of[['code','mcode'],['name','mname'],['unit','munit']]){
     $(id).classList.toggle('invalid',!f[k]);if(!f[k]&&!bad){$(id).focus();bad=true}
@@ -197,7 +205,7 @@ $('madd').onclick=()=>{
   MAN.push(f);U[f.code]=f.unit;
   const s=C.sections[$('mtarget').value||0];
   if(!s.codes.includes(f.code))s.codes.push(f.code);
-  $('mcode').value='';$('mname').value='';
+  $('mcode').value='';$('mname').value='';$('moption').value='';
   render();
   $('mmsg').textContent=(exists?'Updated ':'Added ')+f.code+' in '+(s.title||'the section')+'.';
 };
@@ -269,10 +277,11 @@ async function buildPdf(){
     page.drawText(t(s.title),{x:M+8,y:y-13,size:10.5,font:B,color:rgb(1,1,1)});
     y-=22;colHead();
     for(const p of s.items){
-      const lines=wrap(t(p.name),9,300),rh=Math.max(22,lines.length*11+8);
+      const lines=wrap(t(p.name),9,300),ol=optOf(p)?wrap(t(optOf(p)),8.5,300):[],rh=Math.max(22,(lines.length+ol.length)*11+8);
       if(y-rh<60){newPage();colHead()}
       page.drawText(t(p.code),{x:M+4,y:y-14,size:8.5,font:F,color:GR});
       lines.forEach((l,i)=>page.drawText(l,{x:M+80,y:y-13-i*11,size:9,font:F,color:INK}));
+      ol.forEach((l,i)=>page.drawText(l,{x:M+80,y:y-13-(lines.length+i)*11,size:8.5,font:F,color:GR}));
       page.drawText(t(p.unit),{x:M+405,y:y-14,size:9,font:F,color:GR});
       field('qty'+(++k),M+465,y-rh/2-8,50,16,{center:1,max:4});
       page.drawLine({start:{x:M,y:y-rh},end:{x:M+515,y:y-rh},thickness:.5,color:LN});
