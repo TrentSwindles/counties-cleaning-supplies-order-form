@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Order Form Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div><h1>Order Form Admin</h1><div class="ok">Cin7 products → order form → fillable PDF</div></div><img src="logo.png" alt=""></div>
+
+  <div class="card">
+    <h2 class="plain">1. Products (from Cin7)</h2>
+    <div class="note">In Cin7 go to <b>Products → Categories → Client - Order Forms → Create or Export Client products</b>. Export the CSV, then choose the file below.</div>
+    <input type="file" id="csv" accept=".csv">
+    <div id="mapbox" hidden class="row" style="margin-top:10px">
+      <div><label>Code column</label><select id="m_code" onchange="build()"></select></div>
+      <div><label>Name column</label><select id="m_name" onchange="build()"></select></div>
+      <div><label>Unit column (optional)</label><select id="m_unit" onchange="build()"></select></div>
+    </div>
+    <p class="msg" id="pinfo">No CSV loaded yet</p>
+  </div>
+
+  <div class="card">
+    <h2 class="plain">2. Client form</h2>
+    <div class="row">
+      <button id="new">New client</button>
+      <div><label for="open">…or open an existing order form (PDF)</label><input type="file" id="open" accept=".pdf,.json"><div class="msg" id="omsg"></div></div>
+    </div>
+    <div style="margin-top:12px">
+      <label class="req" for="cname">Client name (shown on the form)</label>
+      <input id="cname" required>
+      <div class="warn" id="cmsg"></div>
+    </div>
+    <div id="secs"></div>
+    <div class="row" style="margin-top:8px"><button class="alt" id="addsec" style="flex:none">+ Add section</button><button class="alt" id="colall" style="flex:none">Collapse all</button><button class="alt" id="expall" style="flex:none">Expand all</button></div>
+
+    <h2 class="plain" style="margin-top:22px">Find products</h2>
+    <div class="row">
+      <div><label for="sq">Search code or name</label><input id="sq" placeholder="e.g. gloves, 8727"></div>
+      <div><label for="target">Add to section</label><select id="target"></select></div>
+    </div>
+    <div class="scroll" id="resbox" hidden><table><tbody id="res"></tbody></table></div>
+
+    <details class="sec" style="margin-top:16px">
+      <summary><b>Add a product manually</b></summary>
+      <div class="row" style="margin-top:10px">
+        <div><label class="req" for="mcode">Product code</label><input id="mcode" required></div>
+        <div style="flex:3"><label class="req" for="mname">Product name</label><input id="mname" required></div>
+        <div><label class="req" for="munit">Unit</label><input id="munit" list="units" value="Each" required>
+          <datalist id="units"><option>Each</option><option>Carton</option><option>Box</option><option>Pack</option></datalist></div>
+        <div><label for="mtarget">Add to section</label><select id="mtarget"></select></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button id="madd" style="flex:none">Add product</button><span id="mmsg" class="msg"></span></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2 class="plain">3. Preview and download PDF</h2>
+    <p class="ok">Creates an A4 order form with fields for branch, phone, date and order ref, a quantity box on every product, and a notes box. Send the downloaded PDF to the client; they fill it in and email it back. To change it later, open that PDF in step 2.</p>
+    <div class="row"><button class="alt" id="pdfprev">Preview PDF</button><button id="pdfdl">Download fillable PDF</button></div>
+    <div class="msg warn" id="pdfmsg"></div>
+    <iframe id="pdfv" title="PDF preview" hidden style="width:100%;height:720px;border:1px solid var(--line);border-radius:8px;margin-top:12px"></iframe>
+  </div>
+
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+const blank=()=>({id:'',name:'',sections:[{title:'',codes:[]}]});
+let CL=[],CSV=[],MAN=[],rows=[],heads=[],C=blank(),U={};   // U = per-product unit choices   // client-file / CSV / manual products
+// unit priority: chosen this session > saved in the PDF > CSV/manual > Each
+const all=()=>{
+  const m=new Map(),cl=new Map(CL.map(p=>[p.code,p.unit]));
+  for(const p of [...CL,...CSV,...MAN]){const o=m.get(p.code)||{};m.set(p.code,{code:p.code,name:p.name||o.name,unit:p.unit||o.unit})}
+  return[...m.values()].map(p=>({...p,unit:U[p.code]||cl.get(p.code)||p.unit||'Each'}));
+};
+const UNITS=['Each','Carton','Box','Pack','Bag','Roll','Bottle','Case','Pair','Set'];
+const unitOpts=u=>(UNITS.includes(u)?UNITS:[...UNITS,u]).map(x=>`<option${x===u?' selected':''}>${esc(x)}</option>`).join('');
+const dl=(name,data)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;a.click()};
+
+/* ---- Cin7 CSV import ---- */
+$('csv').onchange=e=>Papa.parse(e.target.files[0],{header:true,skipEmptyLines:true,complete:r=>{
+  rows=r.data;heads=r.meta.fields;
+  const g=re=>heads.find(h=>re.test(h))||'';
+  const m={code:g(/^(sku|(product\s*)?code)/i),name:g(/^(product\s*)?name|title|description/i),unit:g(/uom|unit|pack/i)};
+  for(const k of['code','name','unit'])
+    $('m_'+k).innerHTML=(k=='unit'?'<option value="">(none – set per product)</option>':'')+heads.map(h=>`<option ${h===m[k]?'selected':''}>${esc(h)}</option>`).join('');
+  $('mapbox').hidden=false;build();
+}});
+function build(){
+  const c=$('m_code').value,n=$('m_name').value,u=$('m_unit').value;
+  CSV=rows.map(r=>({code:(r[c]||'').trim(),name:(r[n]||'').trim().replace(/\s+/g,' '),unit:((u&&r[u])||'').trim()})).filter(p=>p.code);
+  $('pinfo').textContent=CSV.length+' products loaded from CSV';render();
+}
+
+/* ---- Client editor ---- */
+function render(){
+  $('cname').value=C.name;
+  $('secs').innerHTML=C.sections.map((s,i)=>`<div class="sec">
+    <div class="row">
+      <button class="alt tg" data-tg="${i}" aria-expanded="${!s.collapsed}" title="Collapse / expand">${s.collapsed?'▸':'▾'}</button>
+      <div style="flex:4"><label for="t${i}">Section title</label><input id="t${i}" data-t="${i}" value="${esc(s.title)}"></div>
+      <span class="ok cnt" id="cn${i}"></span>
+      <button class="x" data-rm="${i}">Remove section</button>
+    </div>
+    <div id="sb${i}" ${s.collapsed?'hidden':''}>
+      <label style="margin-top:8px">Product codes – one per line, in the order they appear on the form. Change a product's unit in the list below.</label>
+      <textarea rows="5" data-c="${i}">${esc(s.codes.join('\n'))}</textarea><ul class="prev" id="pv${i}"></ul>
+    </div></div>`).join('');
+  C.sections.forEach((_,i)=>prev(i));tgt();find();
+}
+function prev(i){
+  const m=Object.fromEntries(all().map(p=>[p.code,p])),s=C.sections[i];
+  $('cn'+i).textContent=s.codes.length+(s.codes.length==1?' product':' products');
+  $('pv'+i).innerHTML=s.codes.map(c=>m[c]
+    ?`<li><span>${esc(c)} – ${esc(m[c].name)}</span><select data-u="${esc(c)}" aria-label="Unit for ${esc(c)}">${unitOpts(m[c].unit)}</select></li>`
+    :`<li class="warn"><span>${esc(c)} – not in loaded products (hidden from client)</span></li>`).join('');
+}
+function tgt(){
+  const o=C.sections.map((s,i)=>`<option value="${i}">${esc(s.title||'Section '+(i+1))}</option>`).join('');
+  for(const id of['target','mtarget']){const v=$(id).value;$(id).innerHTML=o;if(v&&v<C.sections.length)$(id).value=v}
+}
+function find(){
+  const t=$('sq').value.toLowerCase();
+  const list=all().filter(p=>(p.code+' '+p.name).toLowerCase().includes(t));
+  $('resbox').hidden=!list.length;
+  $('res').innerHTML=list.map(p=>`<tr><td class="code">${esc(p.code)}</td><td>${esc(p.name)}</td>
+    <td style="width:110px"><select aria-label="Unit for ${esc(p.code)}">${unitOpts(p.unit)}</select></td>
+    <td style="width:70px"><button class="alt" data-add="${esc(p.code)}">Add</button></td></tr>`).join('');
+}
+
+document.addEventListener('input',e=>{
+  const d=e.target.dataset,id=e.target.id;
+  e.target.classList.remove('invalid');
+  if(d.t!==undefined){C.sections[d.t].title=e.target.value;tgt()}
+  if(d.c!==undefined){C.sections[d.c].codes=e.target.value.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);prev(d.c)}
+  if(id=='cname'){C.name=e.target.value;$('cmsg').textContent=''}
+  if(id=='sq')find();
+});
+document.addEventListener('click',e=>{
+  const d=e.target.dataset;
+  if(d.rm!==undefined){C.sections.splice(d.rm,1);render()}
+  if(d.add){
+    const s=C.sections[$('target').value];
+    U[d.add]=e.target.closest('tr').querySelector('select').value;   // unit chosen for this product
+    if(s&&!s.codes.includes(d.add))s.codes.push(d.add);
+    render();
+  }
+  if(d.tg!==undefined){const s=C.sections[d.tg];s.collapsed=!s.collapsed;render()}
+});
+document.addEventListener('change',e=>{
+  const u=e.target.dataset.u;
+  if(u!==undefined){U[u]=e.target.value;C.sections.forEach((_,i)=>prev(i));find()}
+});
+$('colall').onclick=()=>{C.sections.forEach(s=>s.collapsed=true);render()};
+$('expall').onclick=()=>{C.sections.forEach(s=>s.collapsed=false);render()};
+$('addsec').onclick=()=>{C.sections.push({title:'',codes:[]});render()};
+$('new').onclick=()=>{C=blank();CL=[];MAN=[];U={};render()};
+$('open').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    let def;
+    if(/\.json$/i.test(f.name))def=JSON.parse(await f.text());          // older client files
+    else{
+      const d=await PDFLib.PDFDocument.load(await f.arrayBuffer(),{ignoreEncryption:true,updateMetadata:false});
+      const k=(d.getKeywords()||'').match(/COUNTIESFORM1:([A-Za-z0-9+\/=]+)/);
+      if(!k)throw new Error('This PDF was not made with this tool, so its products could not be read.');
+      def=JSON.parse(decodeURIComponent(escape(atob(k[1]))));
+    }
+    C={name:def.name,sections:def.sections};CL=def.products||[];MAN=[];U={};render();
+    $('omsg').textContent='Opened "'+def.name+'".';
+  }catch(err){$('omsg').textContent=err.message}
+  e.target.value='';
+};
+
+/* ---- Manual product ---- */
+$('madd').onclick=()=>{
+  const f={code:$('mcode').value.trim(),name:$('mname').value.trim().replace(/\s+/g,' '),unit:$('munit').value.trim()};
+  let bad=false;
+  for(const[k,id]of[['code','mcode'],['name','mname'],['unit','munit']]){
+    $(id).classList.toggle('invalid',!f[k]);if(!f[k]&&!bad){$(id).focus();bad=true}
+  }
+  if(bad){$('mmsg').textContent='Please fill in the required fields.';return}
+  if(!C.sections.length)C.sections.push({title:'',codes:[]});
+  const exists=all().some(p=>p.code===f.code);
+  MAN.push(f);U[f.code]=f.unit;
+  const s=C.sections[$('mtarget').value||0];
+  if(!s.codes.includes(f.code))s.codes.push(f.code);
+  $('mcode').value='';$('mname').value='';
+  render();
+  $('mmsg').textContent=(exists?'Updated ':'Added ')+f.code+' in '+(s.title||'the section')+'.';
+};
+
+/* ---- Validation ---- */
+function need(){
+  if(!C.name.trim()){$('cname').classList.add('invalid');$('cname').focus();$('cmsg').textContent='Client name is required.';return false}
+  return true;
+}
+
+/* ---- Fillable PDF (pdf-lib) ---- */
+async function logoPng(){
+  const el=document.querySelector('.top img');            // reuse the logo already showing on this page
+  if(el&&el.complete&&el.naturalWidth){
+    const cv=document.createElement('canvas');cv.width=el.naturalWidth;cv.height=el.naturalHeight;
+    cv.getContext('2d').drawImage(el,0,0);return cv.toDataURL('image/png');
+  }
+  const r=await fetch('logo.png');if(!r.ok)throw new Error('logo.png not found');
+  return new Uint8Array(await r.arrayBuffer());
+}
+async function buildPdf(){
+  if(!need())return;
+  const m=Object.fromEntries(all().map(p=>[p.code,p]));
+  const secs=C.sections.map(s=>({title:s.title||'Products',items:s.codes.map(c=>m[c]).filter(Boolean)})).filter(s=>s.items.length);
+  if(!secs.length){$('pdfmsg').textContent='Add at least one product first.';return}
+  $('pdfmsg').textContent='';
+  const {PDFDocument,StandardFonts,rgb,TextAlignment}=PDFLib;
+  const doc=await PDFDocument.create();
+  let F,B;
+  try{   // Google Sans if the TTFs are in /fonts, otherwise Helvetica
+    doc.registerFontkit(fontkit);
+    const g=async(n,sub)=>{const r=await fetch('fonts/'+n);if(!r.ok)throw 0;return doc.embedFont(await r.arrayBuffer(),{subset:sub})};
+    F=await g('GoogleSans-Regular.ttf',false);B=await g('GoogleSans-Bold.ttf',true);   // regular is not subset so typed text renders
+  }catch(e){F=await doc.embedFont(StandardFonts.Helvetica);B=await doc.embedFont(StandardFonts.HelveticaBold)}
+  const form=doc.getForm();
+  const W=595.28,H=841.89,M=40,AC=rgb(21/255,157/255,195/255),INK=rgb(.11,.17,.2),GR=rgb(.42,.48,.51),LN=rgb(.85,.89,.9);
+  const t=s=>String(s).replace(/[–—]/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x20-\x7E\xA0-\xFF]/g,'');
+  const wrap=(s,sz,w)=>{const out=[];let l='';for(const x of s.split(' ')){const n=l?l+' '+x:x;if(F.widthOfTextAtSize(n,sz)>w&&l){out.push(l);l=x}else l=n}if(l)out.push(l);return out};
+  let page,y,k=0;
+  const newPage=()=>{page=doc.addPage([W,H]);y=H-M};
+  const field=(name,x,yy,w,h,o={})=>{
+    const f=form.createTextField(name);
+    if(o.multi)f.enableMultiline();
+    if(o.max)f.setMaxLength(o.max);
+    if(o.center)f.setAlignment(TextAlignment.Center);
+    f.addToPage(page,{x,y:yy,width:w,height:h,font:F,borderWidth:1,borderColor:rgb(21/255,157/255,195/255),backgroundColor:rgb(232/255,253/255,1)});
+    try{f.setFontSize(o.size||10)}catch(e){}   // must come after addToPage, which creates the /DA entry
+  };
+  const label=(s,x)=>page.drawText(s,{x,y:y-8,size:8,font:B,color:GR});
+  const colHead=()=>{
+    [['CODE',M+4],['PRODUCT',M+80],['UNIT',M+405],['QTY',M+478]].forEach(([s,x])=>page.drawText(s,{x,y:y-10,size:8,font:B,color:GR}));
+    page.drawLine({start:{x:M,y:y-14},end:{x:M+515,y:y-14},thickness:.8,color:GR});y-=16;
+  };
+
+  newPage();
+  try{const img=await doc.embedPng(await logoPng()),h=58,w=h*img.width/img.height;
+    page.drawImage(img,{x:W-M-w,y:H-M-h,width:w,height:h})}
+  catch(e){$('pdfmsg').textContent='The PDF was made without the logo ('+e.message+').'}
+  page.drawText('Order Form',{x:M,y:y-22,size:24,font:B,color:INK});
+  page.drawText('To: Counties Cleaning Supplies',{x:M,y:y-42,size:10,font:F,color:INK});
+  page.drawText('From: '+t(C.name),{x:M,y:y-56,size:10,font:B,color:INK});
+  y-=76;
+  label('BRANCH',M);field('branch',M,y-28,250,18);label('PHONE',M+265);field('phone',M+265,y-28,250,18);y-=40;
+  label('DATE',M);field('date',M,y-28,250,18);label('ORDER NUMBER / NAME',M+265);field('orderRef',M+265,y-28,250,18);y-=46;
+
+  for(const s of secs){
+    if(y<150)newPage();
+    page.drawRectangle({x:M,y:y-18,width:515,height:18,color:AC});
+    page.drawText(t(s.title),{x:M+8,y:y-13,size:10.5,font:B,color:rgb(1,1,1)});
+    y-=22;colHead();
+    for(const p of s.items){
+      const lines=wrap(t(p.name),9,300),rh=Math.max(22,lines.length*11+8);
+      if(y-rh<60){newPage();colHead()}
+      page.drawText(t(p.code),{x:M+4,y:y-14,size:8.5,font:F,color:GR});
+      lines.forEach((l,i)=>page.drawText(l,{x:M+80,y:y-13-i*11,size:9,font:F,color:INK}));
+      page.drawText(t(p.unit),{x:M+405,y:y-14,size:9,font:F,color:GR});
+      field('qty'+(++k),M+465,y-rh/2-8,50,16,{center:1,max:4});
+      page.drawLine({start:{x:M,y:y-rh},end:{x:M+515,y:y-rh},thickness:.5,color:LN});
+      y-=rh;
+    }
+    y-=14;
+  }
+  if(y<150)newPage();
+  label('NOTES (e.g. colours for mop handles and buckets)',M);field('notes',M,y-100,515,86,{multi:1});
+
+  doc.getPages().forEach((p,i,a)=>{
+    p.drawText('Please e-mail Sales@countiescleaning.co.nz or Online@countiescleaning.co.nz',{x:M,y:24,size:8,font:B,color:AC});
+    p.drawText(`Page ${i+1} of ${a.length}`,{x:W-M-48,y:24,size:8,font:F,color:GR});
+  });
+  const used=new Set(C.sections.flatMap(s=>s.codes));
+  const def={v:1,name:C.name.trim(),sections:C.sections.map(s=>({title:s.title,codes:s.codes})),products:all().filter(p=>used.has(p.code))};
+  doc.setKeywords(['COUNTIESFORM1:'+btoa(unescape(encodeURIComponent(JSON.stringify(def))))]);   // lets this tool reopen the PDF
+  doc.setTitle('Order Form - '+t(C.name));
+  return new Blob([await doc.save()],{type:'application/pdf'});
+}
+async function pdf(fn){
+  try{const b=await buildPdf();if(b)fn(b)}catch(e){$('pdfmsg').textContent='Could not create the PDF: '+e.message}
+}
+$('pdfprev').onclick=()=>pdf(b=>{const f=$('pdfv');if(f.src)URL.revokeObjectURL(f.src);f.src=URL.createObjectURL(b);f.hidden=false});
+$('pdfdl').onclick=()=>pdf(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='order-form-'+(slug(C.name)||'client')+'.pdf';a.click()});
+</script>
+</body>
+</html>

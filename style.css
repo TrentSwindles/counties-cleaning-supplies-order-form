@@ -34,7 +34,14 @@ button.x{background:none;color:var(--warn);padding:4px 8px}
 .foot{text-align:center;font-size:13px;color:var(--accent);font-weight:600;margin-top:10px}
 .row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
 .sec{border:1px solid var(--line);border-radius:8px;padding:12px;margin:12px 0}
-.prev{font-size:13px;margin:6px 0 0;padding-left:18px}
+.prev{font-size:13px;margin:8px 0 0;padding:0;list-style:none;max-height:300px;overflow-y:auto}
+.prev li{display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid var(--line)}
+.prev li span{flex:1}
+.prev select,.scroll select{width:auto;padding:3px 6px;font-size:13px}
+.scroll{max-height:320px;overflow-y:auto;border:1px solid var(--line);border-radius:8px}
+.scroll table{margin:0}
+.tg,.cnt{flex:none!important;min-width:0!important}
+.tg{padding:6px 12px}
 @media print{
  @page{size:A4;margin:12mm}
  body{background:#fff}.wrap{padding:0;max-width:none}.card{border:0;padding:0}
